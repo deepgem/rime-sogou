@@ -21,11 +21,12 @@ jobs:
     - name: Checkout repo
       uses: actions/checkout@v4
 
-    # 安装完整的 .NET 8 SDK，支持源码直接编译与运行
+    # ImeWlConverter 3.4 起目标框架为 net10.0，SDK 必须与之匹配，
+    # 否则 dotnet run 会直接报 NETSDK1045 并中断整个 job
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '8.0.x'
+        dotnet-version: '10.0.x'
 
     # 直接浅克隆最新源码，彻底避开预编译二进制包的裁剪 (Trimming) 兼容性 Bug
     - name: Clone ImewlConverter Source
@@ -51,6 +52,7 @@ jobs:
       run: |
         OUT_FILE="output/sogou_pop.dict.yaml"
         CURRENT_DATE=$(date +%Y-%m-%d)
+        echo "COMMIT_DATE=$CURRENT_DATE" >> "$GITHUB_ENV"
         
         cat <<EOF > $OUT_FILE
         ---
@@ -87,9 +89,10 @@ jobs:
         ' "$SRC_FILE" > "$OUT_FILE"
         
         echo "✅ Word list exported: $(wc -l < "$OUT_FILE") lines -> $OUT_FILE"
+        ls -lh output/
 
     - name: Commit and Push
       uses: stefanzweifel/git-auto-commit-action@v5
       with:
-        commit_message: "chore: auto update hotwords ($(date +%Y-%m-%d))"
+        commit_message: "chore: auto update hotwords (${{ env.COMMIT_DATE }})"
         file_pattern: output/*.yaml,output/*.txt
