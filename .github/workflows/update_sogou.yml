@@ -95,4 +95,4 @@ jobs:
       uses: stefanzweifel/git-auto-commit-action@v5
       with:
         commit_message: "chore: auto update hotwords (${{ env.COMMIT_DATE }})"
-        file_pattern: output/*.yaml,output/*.txt
+        file_pattern: output/*.yaml output/*.txt
