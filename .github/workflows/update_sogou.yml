@@ -71,8 +71,25 @@ jobs:
             exit 1
         fi
 
+    # 从生成的词典中提取纯词表：跳过 Rime 头部、空行与注释，只保留制表符前的词语
+    - name: Export Plain Word List
+      run: |
+        SRC_FILE="output/sogou_pop.dict.yaml"
+        OUT_FILE="output/sogou_pop.txt"
+        
+        awk -F'\t' '
+          /^---$/            { in_header = 1; next }
+          in_header && /^\.\.\.$/ { in_header = 0; next }
+          in_header          { next }
+          /^#/               { next }
+          NF == 0            { next }
+          { print $1 }
+        ' "$SRC_FILE" > "$OUT_FILE"
+        
+        echo "✅ Word list exported: $(wc -l < "$OUT_FILE") lines -> $OUT_FILE"
+
     - name: Commit and Push
       uses: stefanzweifel/git-auto-commit-action@v5
       with:
         commit_message: "chore: auto update hotwords ($(date +%Y-%m-%d))"
-        file_pattern: output/*.yaml
+        file_pattern: output/*.yaml,output/*.txt
